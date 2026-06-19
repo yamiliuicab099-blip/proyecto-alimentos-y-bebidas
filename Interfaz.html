@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Proyecto de Alimentos y Bebidas | Península de Yucatán</title>
+	<style>
+		:root {
+			--fondo: #f4efe7;
+			--fondo-2: #fff8ef;
+			--texto: #2f241d;
+			--muted: #6e5d4e;
+			--primario: #b85c38;
+			--primario-2: #7b3f2b;
+			--acento: #e0a458;
+			--card: rgba(255, 255, 255, 0.82);
+			--borde: rgba(97, 61, 44, 0.12);
+			--sombra: 0 14px 35px rgba(79, 52, 35, 0.16);
+			--radio: 22px;
+		}
+
+		* { box-sizing: border-box; }
+		html { scroll-behavior: smooth; }
+		body {
+			margin: 0;
+			font-family: Arial, Helvetica, sans-serif;
+			background:
+				radial-gradient(circle at top left, rgba(224, 164, 88, 0.22), transparent 24%),
+				radial-gradient(circle at right center, rgba(184, 92, 56, 0.18), transparent 26%),
+				linear-gradient(180deg, var(--fondo), var(--fondo-2));
+			color: var(--texto);
+		}
+		body::before {
+			content: "";
+			position: fixed;
+			inset: 0;
+			pointer-events: none;
+			background-image: linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+				linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+			background-size: 34px 34px;
+			opacity: 0.35;
+			mix-blend-mode: soft-light;
+		}
+		.contenedor { width: min(1180px, calc(100% - 32px)); margin: 0 auto; position: relative; z-index: 1; }
+		.barra {
+			position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px);
+			background: rgba(244, 239, 231, 0.82); border-bottom: 1px solid rgba(116, 82, 61, 0.12);
+		}
+		.barra .contenedor { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
+		.marca { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 0.3px; }
+		.marca-badge { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, var(--primario), var(--acento)); color: white; box-shadow: var(--sombra); }
+		nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+		nav a, .boton, .chip, .toggle {
+			border: 0; border-radius: 999px; padding: 11px 16px; cursor: pointer; text-decoration: none;
+			transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; font-size: 0.96rem;
+		}
+		nav a { color: var(--texto); background: rgba(255, 255, 255, 0.72); border: 1px solid transparent; }
+		nav a:hover, .boton:hover, .chip:hover, .toggle:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(61, 42, 29, 0.1); }
+		.toggle { background: var(--texto); color: white; white-space: nowrap; }
+		.hero { padding: 42px 0 18px; }
+		.hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; align-items: stretch; }
+		.hero-main, .hero-side, .tarjeta, .bloque { background: var(--card); border: 1px solid var(--borde); box-shadow: var(--sombra); border-radius: var(--radio); overflow: hidden; }
+		.hero-main {
+			padding: 34px; position: relative; min-height: 430px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+			background-image: linear-gradient(135deg, rgba(255,255,255,0.86), rgba(255,250,242,0.78)), url('https://images.unsplash.com/photo-1490818387583-1baba5e638af?auto=format&fit=crop&w=1400&q=80');
+			background-size: cover; background-position: center;
+		}
+		.etiqueta { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.78); color: var(--primario-2); font-weight: 700; width: fit-content; }
+		h1, h2, h3, h4, p { margin-top: 0; }
+		h1 { font-size: clamp(2.4rem, 5vw, 4.5rem); line-height: 0.98; margin-bottom: 14px; max-width: 10ch; }
+		.hero-main p { max-width: 60ch; font-size: 1.06rem; line-height: 1.65; color: #46362c; }
+		.acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+		.boton { background: var(--primario); color: white; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 12px 18px rgba(184, 92, 56, 0.22); }
+		.boton.secundario { background: rgba(255, 255, 255, 0.8); color: var(--texto); border: 1px solid rgba(100, 72, 55, 0.14); box-shadow: none; }
+		.hero-side { display: grid; grid-template-rows: auto 1fr auto; gap: 0; }
+		.mini-panel { padding: 20px; border-bottom: 1px solid rgba(100, 72, 55, 0.1); }
+		.mini-panel p { color: var(--muted); line-height: 1.55; margin-bottom: 0; }
+		.foto-mini { min-height: 210px; background-image: linear-gradient(to top, rgba(47, 36, 29, 0.72), rgba(47, 36, 29, 0.1)), url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1200&q=80'); background-size: cover; background-position: center; display: flex; align-items: end; padding: 20px; color: white; }
+		.foto-mini strong { display: block; font-size: 1.2rem; margin-bottom: 4px; }
+		.datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 18px 20px 20px; }
+		.dato { background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(112, 84, 66, 0.1); border-radius: 18px; padding: 14px; text-align: center; }
+		.dato strong { display: block; font-size: 1.4rem; color: var(--primario-2); }
+		section { padding: 24px 0; }
+		.seccion-titulo { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+		.seccion-titulo p { max-width: 70ch; color: var(--muted); line-height: 1.55; margin-bottom: 0; }
+		.tarjetas, .grid-evidencia, .grid-conclusiones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+		.explorador { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 18px; align-items: stretch; }
+		.panel-explorador, .resultado-explorador { background: var(--card); border: 1px solid var(--borde); box-shadow: var(--sombra); border-radius: var(--radio); overflow: hidden; }
+		.panel-explorador {
+			min-height: 340px;
+			background-image: linear-gradient(135deg, rgba(255,255,255,0.86), rgba(255,250,242,0.74)), url('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80');
+			background-size: cover;
+			background-position: center;
+			padding: 22px;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			gap: 14px;
+		}
+		.panel-explorador .tag { display: inline-flex; width: fit-content; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,0.84); font-weight: 700; color: var(--primario-2); }
+		.botonera-rapida { display: flex; flex-wrap: wrap; gap: 8px; }
+		.boton-rapido { border: 1px solid rgba(184, 92, 56, 0.18); background: rgba(255,255,255,0.86); color: var(--texto); border-radius: 999px; padding: 10px 14px; cursor: pointer; font-size: 0.95rem; }
+		.boton-rapido.activo {
+			background: var(--primario);
+			color: white;
+			box-shadow: 0 12px 18px rgba(184, 92, 56, 0.24);
+			transform: translateY(-1px);
+		}
+		.resultado-explorador { padding: 20px; display: grid; gap: 12px; }
+		.resultado-explorador .cabecera { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+		.resultado-explorador h3 { margin-bottom: 0; }
+		.resultado-explorador p { margin-bottom: 0; color: var(--muted); line-height: 1.6; }
+		.resultado-lista { display: grid; gap: 8px; padding-left: 18px; margin: 0; color: var(--muted); line-height: 1.55; }
+		.tarjeta { display: flex; flex-direction: column; }
+		.tarjeta .imagen, .evidencia .imagen, .conclusion .imagen { min-height: 220px; background-size: cover; background-position: center; position: relative; }
+		.tarjeta .imagen::after, .evidencia .imagen::after, .conclusion .imagen::after { content: attr(data-texto); position: absolute; inset: auto 14px 14px 14px; background: rgba(47, 36, 29, 0.72); color: white; padding: 10px 12px; border-radius: 14px; font-size: 0.95rem; line-height: 1.35; }
+		.contenido { padding: 18px; display: grid; gap: 12px; }
+		.contenido h3 { margin-bottom: 0; font-size: 1.2rem; }
+		.contenido p, .contenido li, .detalle p { color: var(--muted); line-height: 1.6; margin-bottom: 0; }
+		.lista-relacion { display: grid; gap: 8px; margin: 0; padding-left: 18px; }
+		.etiquetas { display: flex; flex-wrap: wrap; gap: 8px; }
+		.chip { background: rgba(184, 92, 56, 0.12); color: var(--primario-2); border: 1px solid rgba(184, 92, 56, 0.18); }
+		.chip.activo {
+			background: var(--primario);
+			color: white;
+			box-shadow: 0 12px 18px rgba(184, 92, 56, 0.24);
+			transform: translateY(-1px);
+		}
+		.detalle { padding: 0 18px 18px; display: none; }
+		.detalle.activo { display: block; animation: aparecer 0.28s ease; }
+		@keyframes aparecer { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+		.bloque { padding: 18px; }
+		.bloque + .bloque { margin-top: 14px; }
+		.evidencia { background: var(--card); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); }
+		.evidencia .imagen { min-height: 190px; }
+		.evidencia .contenido { min-height: 240px; }
+		.conclusion .imagen { min-height: 180px; }
+		.pie { padding: 34px 0 46px; color: var(--muted); text-align: center; }
+		.volver-arriba { position: fixed; right: 18px; bottom: 18px; opacity: 0; transform: translateY(14px); pointer-events: none; transition: 0.25s ease; z-index: 30; }
+		.volver-arriba.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+		.modo-claro { --fondo: #f8f0e3; --fondo-2: #fffdf7; --texto: #2e231c; --muted: #6a5848; --primario: #c16a42; --primario-2: #7d432d; --acento: #e2b35a; --card: rgba(255, 255, 255, 0.88); --borde: rgba(123, 67, 45, 0.14); }
+		@media (max-width: 960px) {
+			.hero-grid, .tarjetas, .grid-evidencia, .grid-conclusiones, .datos, .explorador { grid-template-columns: 1fr; }
+			.seccion-titulo { flex-direction: column; align-items: start; }
+			.barra .contenedor { flex-direction: column; align-items: start; }
+			nav { justify-content: start; }
+			.hero-main { min-height: auto; }
+		}
+	</style>
+</head>
+<body>
+	<header class="barra">
+		<div class="contenedor">
+			<div class="marca">
+				<div class="marca-badge">PAB</div>
+				<div>
+					<div>Proyecto de Alimentos y Bebidas</div>
+					<small style="color: var(--muted);">Península de Yucatán</small>
+				</div>
+			</div>
+			<nav>
+				<a href="#presentacion">Presentación</a>
+				<a href="#evidencia">Evidencia</a>
+				<a href="#conclusiones">Conclusiones</a>
+				<button class="toggle" id="toggleModo">Cambiar diseño</button>
+			</nav>
+		</div>
+	</header>
+
+	<main class="contenedor">
+		<section class="hero" id="inicio">
+			<div class="hero-grid">
+				<article class="hero-main">
+					<div>
+						<div class="etiqueta">Proyecto escolar sobre alimentos y bebidas</div>
+						<h1>Sabores que conectan territorio, cultura y turismo.</h1>
+						<p>
+							Esta página presenta un proyecto de alimentos y bebidas pensado para nivel preparatoria.
+							Explica cómo se relaciona con la Península de Yucatán y con áreas como Hostelería y Turismo,
+							Gastronomía y Arte Culinario, Agroindustrial y Cadena de Suministro.
+						</p>
+					</div>
+					<div>
+						<div class="acciones">
+							<a class="boton" href="#presentacion">Ver presentación</a>
+							<a class="boton secundario" href="#evidencia">Ir a la evidencia</a>
+						</div>
+					</div>
+				</article>
+
+				<aside class="hero-side">
+					<div class="mini-panel">
+						<h3>Idea central</h3>
+						<p>
+							El proyecto muestra cómo la comida y las bebidas no solo alimentan, sino que también comunican identidad,
+							tradición y desarrollo económico.
+						</p>
+					</div>
+					<div class="foto-mini">
+						<div>
+							<strong>Producto ejemplo</strong>
+							<span>Una propuesta inspirada en ingredientes regionales, venta local y experiencia turística.</span>
+						</div>
+					</div>
+					<div class="datos">
+						<div class="dato"><strong>3</strong><span>secciones principales</span></div>
+						<div class="dato"><strong>4</strong><span>áreas relacionadas</span></div>
+						<div class="dato"><strong>1</strong><span>enfoque regional</span></div>
+					</div>
+				</aside>
+			</div>
+		</section>
+
+		<section id="presentacion">
+			<div class="seccion-titulo">
+				<div>
+					<h2>Presentación del proyecto</h2>
+					<p>
+						En esta parte se explica de qué trata el proyecto, qué producto o idea de alimentos y bebidas propone,
+						qué comunica y cómo se puede entender dentro de distintas áreas de formación.
+					</p>
+				</div>
+				<div class="etiquetas">
+					<button class="chip" data-filtro="hosteleria">Hostelería y Turismo</button>
+					<button class="chip" data-filtro="gastronomia">Gastronomía</button>
+					<button class="chip" data-filtro="agroindustrial">Agroindustrial</button>
+					<button class="chip" data-filtro="suministro">Cadena de Suministro</button>
+				</div>
+			</div>
+
+			<div class="tarjetas">
+				<article class="tarjeta" data-categoria="hosteleria">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80');" data-texto="Este producto presenta una propuesta de alimentos y bebidas que busca ser atractiva para visitantes y clientes."></div>
+					<div class="contenido">
+						<h3>¿Qué es el producto?</h3>
+						<p>
+							Es una propuesta de servicio o preparación inspirada en ingredientes de la región, pensada para venderse en un contexto escolar,
+							turístico o de atención al cliente.
+						</p>
+						<ul class="lista-relacion">
+							<li><strong>Hostelería y Turismo:</strong> mejora la experiencia del visitante.</li>
+							<li><strong>Gastronomía:</strong> rescata ingredientes y técnicas.</li>
+							<li><strong>Agroindustrial:</strong> aprovecha materias primas locales.</li>
+							<li><strong>Cadena de Suministro:</strong> requiere orden en compras, traslado y conservación.</li>
+						</ul>
+						<button class="boton secundario ver-mas">Ver texto completo</button>
+					</div>
+					<div class="detalle">
+						<p>
+							El producto comunica cercanía, calidad y tradición. No busca verse demasiado formal, sino realista y entendible para una exposición escolar.
+							También muestra que una idea de alimentos y bebidas puede organizarse desde su origen hasta su venta final.
+						</p>
+					</div>
+				</article>
+
+				<article class="tarjeta" data-categoria="gastronomia">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=1200&q=80');" data-texto="El producto transmite sabor, identidad regional y creatividad en la preparación."></div>
+					<div class="contenido">
+						<h3>¿Qué transmite o comunica?</h3>
+						<p>
+							Transmite identidad local, creatividad y cuidado en la presentación. Un plato o bebida bien pensada comunica orden,
+							limpieza, tradición y esfuerzo.
+						</p>
+						<ul class="lista-relacion">
+							<li><strong>Hostelería y Turismo:</strong> genera una buena impresión en el servicio.</li>
+							<li><strong>Gastronomía:</strong> integra sabor, textura y presentación.</li>
+							<li><strong>Agroindustrial:</strong> muestra valor agregado a los ingredientes.</li>
+							<li><strong>Cadena de Suministro:</strong> necesita control de inventario y distribución.</li>
+						</ul>
+						<button class="boton secundario ver-mas">Ver texto completo</button>
+					</div>
+					<div class="detalle">
+						<p>
+							También comunica que la cocina no es solo cocinar, sino organizar, cuidar la imagen y entender al cliente.
+							Por eso, el producto se puede usar para explicar cómo se relacionan las clases con una experiencia completa.
+						</p>
+					</div>
+				</article>
+
+				<article class="tarjeta" data-categoria="agroindustrial">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1464306076886-da185f6a9d80?auto=format&fit=crop&w=1200&q=80');" data-texto="Su relación con el campo, la producción y el abastecimiento lo vuelve útil para explicar el proceso completo."></div>
+					<div class="contenido">
+						<h3>¿Cómo se relaciona con las áreas?</h3>
+						<p>
+							El proyecto se conecta con todas las áreas porque empieza en la producción de ingredientes, pasa por la preparación
+							y termina en el servicio o venta al consumidor.
+						</p>
+						<ul class="lista-relacion">
+							<li><strong>Hostelería y Turismo:</strong> mejora la atención y puede ser parte de una oferta regional.</li>
+							<li><strong>Gastronomía:</strong> desarrolla creatividad y técnica.</li>
+							<li><strong>Agroindustrial:</strong> une producción, transformación y aprovechamiento de alimentos.</li>
+							<li><strong>Cadena de Suministro:</strong> asegura que el producto llegue en buen estado y a tiempo.</li>
+						</ul>
+						<button class="boton secundario ver-mas">Ver texto completo</button>
+					</div>
+					<div class="detalle">
+						<p>
+							En resumen, el proyecto ayuda a entender que una bebida o alimento no aparece por casualidad: depende de productores,
+							transporte, almacenamiento, preparación y servicio final.
+						</p>
+					</div>
+				</article>
+
+				<article class="tarjeta" data-categoria="suministro">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1200&q=80');" data-texto="La cadena de suministro asegura que el alimento llegue a tiempo, fresco y en buenas condiciones."></div>
+					<div class="contenido">
+						<h3>Cadena de Suministro</h3>
+						<p>
+							Esta área organiza el recorrido del producto desde la compra de ingredientes hasta su entrega al cliente.
+						</p>
+						<ul class="lista-relacion">
+							<li><strong>Hostelería y Turismo:</strong> ayuda a atender con orden y puntualidad.</li>
+							<li><strong>Gastronomía:</strong> mantiene la calidad antes de servir.</li>
+							<li><strong>Agroindustrial:</strong> conecta producción, empaque y traslado.</li>
+							<li><strong>Cadena de Suministro:</strong> controla almacenamiento, inventario y distribución.</li>
+						</ul>
+						<button class="boton secundario ver-mas">Ver texto completo</button>
+					</div>
+					<div class="detalle">
+						<p>
+							Si esta parte no aparece al filtrar, el proyecto pierde una conexión importante. Por eso se añade información visible,
+							con una imagen y un texto que explican cómo el producto avanza desde el origen hasta el consumo.
+						</p>
+					</div>
+				</article>
+			</div>
+		</section>
+
+		<section id="evidencia">
+			<div class="seccion-titulo">
+				<div>
+					<h2>Explicación central con evidencia en la Península de Yucatán</h2>
+					<p>
+						Aquí se muestra por qué la Península de Yucatán es importante para este proyecto: por sus ingredientes, su cultura,
+						su actividad turística y sus procesos de producción y distribución de alimentos.
+					</p>
+				</div>
+			</div>
+
+			<div class="grid-evidencia">
+				<article class="evidencia">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1512427691650-1f6bda3f6f2a?auto=format&fit=crop&w=1200&q=80');" data-texto="En Yucatán hay ingredientes, tradiciones y platillos que fortalecen la identidad gastronómica."></div>
+					<div class="contenido">
+						<h3>Evidencia cultural y gastronómica</h3>
+						<p>
+							La península conserva una cocina reconocida por ingredientes como maíz, achiote, chile habanero, cítricos y técnicas tradicionales.
+							Esto demuestra que un proyecto de alimentos y bebidas puede basarse en identidad regional.
+						</p>
+						<p>
+							Ejemplos como panuchos, salbutes, cochinita pibil o aguas frescas muestran que la comida forma parte de la vida diaria y del turismo.
+						</p>
+					</div>
+				</article>
+
+				<article class="evidencia">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1200&q=80');" data-texto="El turismo impulsa la demanda de alimentos y bebidas con identidad local."></div>
+					<div class="contenido">
+						<h3>Evidencia turística y de servicio</h3>
+						<p>
+							En destinos como Mérida, Valladolid, Izamal, Cancún y zonas cercanas, el turismo hace que la presentación, el sabor y la atención sean muy importantes.
+							Un producto bien diseñado puede mejorar la experiencia del visitante.
+						</p>
+						<p>
+							Aquí se ve la relación con Hostelería y Turismo porque el servicio influye en la satisfacción, recomendación y retorno de clientes.
+						</p>
+					</div>
+				</article>
+
+				<article class="evidencia">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80');" data-texto="La producción y la distribución son clave para que los alimentos lleguen frescos y en buenas condiciones."></div>
+					<div class="contenido">
+						<h3>Evidencia productiva y de cadena</h3>
+						<p>
+							La región también tiene actividades agrícolas y comerciales que sostienen la elaboración de alimentos y bebidas.
+							Para que un producto funcione, se necesita selección de ingredientes, transporte adecuado y conservación correcta.
+						</p>
+						<p>
+							Esto conecta con Agroindustrial y Cadena de Suministro, porque cada paso afecta la calidad final del producto.
+						</p>
+					</div>
+				</article>
+			</div>
+
+			<div class="bloque" style="margin-top:18px;">
+				<div class="imagen" style="min-height:220px; border-radius:18px; margin-bottom:14px; background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80'); background-size:cover; background-position:center;" data-texto="La evidencia regional también se ve en el servicio, la producción y el consumo local."></div>
+				<h3>Idea central resumida</h3>
+				<p>
+					La Península de Yucatán sirve como evidencia porque une tradición culinaria, actividad turística, producción local y consumo.
+					Por eso, un proyecto de alimentos y bebidas en esta zona no solo habla de comida, también habla de cultura y desarrollo.
+				</p>
+			</div>
+		</section>
+
+		<section id="conclusiones">
+			<div class="seccion-titulo">
+				<div>
+					<h2>Conclusiones, aprendizajes y recomendaciones</h2>
+					<p>
+						Esta parte cierra el proyecto con una reflexión sencilla: qué se aprendió, por qué es útil y qué se puede mejorar.
+					</p>
+				</div>
+			</div>
+
+			<div class="grid-conclusiones">
+				<article class="conclusion tarjeta">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?auto=format&fit=crop&w=1200&q=80');" data-texto="Conclusión: el proyecto muestra que los alimentos y bebidas también comunican identidad y organización."></div>
+					<div class="contenido">
+						<h3>Conclusión</h3>
+						<p>
+							El proyecto demuestra que un alimento o bebida puede tener valor cultural, turístico y económico al mismo tiempo.
+						</p>
+						<p>
+							También deja claro que cada área aporta algo distinto: servicio, técnica, producción y distribución.
+						</p>
+					</div>
+				</article>
+
+				<article class="conclusion tarjeta">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1504674900247-9f6c70b0fdf4?auto=format&fit=crop&w=1200&q=80');" data-texto="Aprendizaje: trabajar con alimentos implica ordenar ideas, cuidar imagen y pensar en el cliente."></div>
+					<div class="contenido">
+						<h3>Aprendizajes</h3>
+						<p>
+							Aprendí que la gastronomía no empieza en la cocina, sino desde la selección de ingredientes y la planeación.
+						</p>
+						<p>
+							También entendí que la cadena de suministro y la agroindustria son parte del resultado final que ve el cliente.
+						</p>
+					</div>
+				</article>
+
+				<article class="conclusion tarjeta">
+					<div class="imagen" style="background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80');" data-texto="Recomendación: mejorar sabor, presentación, higiene y organización para que el producto funcione mejor."></div>
+					<div class="contenido">
+						<h3>Recomendaciones</h3>
+						<p>
+							Se recomienda usar ingredientes locales, cuidar la higiene, practicar la presentación y planear bien la distribución.
+						</p>
+						<p>
+							También conviene adaptar el producto al público joven y a contextos turísticos de la región.
+						</p>
+					</div>
+				</article>
+			</div>
+
+			<div class="bloque" style="margin-top:18px;">
+				<div class="imagen" style="min-height:220px; border-radius:18px; margin-bottom:14px; background-image:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80'); background-size:cover; background-position:center;" data-texto="Cerrar el proyecto con imágenes ayuda a reforzar el mensaje final."></div>
+				<h3>Mensaje final</h3>
+				<p>
+					Un proyecto de alimentos y bebidas puede ser sencillo, pero si está bien explicado puede mostrar relación con la cultura,
+					el turismo, la producción y la logística de una manera clara y entendible para preparatoria.
+				</p>
+			</div>
+
+			<section id="explorador">
+				<div class="seccion-titulo">
+					<div>
+						<h2>Mini explorador interactivo</h2>
+						<p>
+							Este bloque deja elegir una de las áreas para mostrar una recomendación rápida del proyecto.
+							Sirve como apoyo para explicar la exposición de forma más dinámica.
+						</p>
+					</div>
+				</div>
+				<div class="explorador">
+					<div class="panel-explorador" id="panelExplorador">
+						<div class="tag" id="tagExplorador">Hostelería y Turismo</div>
+						<div>
+							<h3 id="tituloExplorador">Experiencia para visitantes</h3>
+							<p id="subExplorador" style="max-width: 34ch; color: #3b2d24; line-height: 1.6; margin-bottom: 0;">
+								Un alimento o bebida bien presentado puede hacer que el visitante recuerde mejor el lugar.
+							</p>
+						</div>
+					</div>
+					<div class="resultado-explorador">
+						<div class="cabecera">
+							<div>
+								<h3>Selecciona un enfoque</h3>
+								<p>Da clic en una opción para cambiar el texto, las ideas clave y la recomendación rápida.</p>
+							</div>
+							<button class="boton secundario" id="generarIdea">Generar idea</button>
+						</div>
+						<div class="botonera-rapida" id="botoneraExplorador">
+							<button class="boton-rapido activo" data-area="hosteleria">Hostelería</button>
+							<button class="boton-rapido" data-area="gastronomia">Gastronomía</button>
+							<button class="boton-rapido" data-area="agroindustrial">Agroindustrial</button>
+							<button class="boton-rapido" data-area="suministro">Cadena</button>
+						</div>
+						<p id="textoExplorador">Un producto con buena atención puede hacer que la experiencia sea más agradable y más recordada.</p>
+						<ul class="resultado-lista" id="listaExplorador">
+							<li>Mejora la imagen del servicio.</li>
+							<li>Conecta con el turismo regional.</li>
+							<li>Hace más clara la propuesta del proyecto.</li>
+						</ul>
+					</div>
+				</div>
+			</section>
+		</section>
+	</main>
+
+	<footer class="pie">
+		<div class="contenedor">
+			<p>Proyecto escolar de alimentos y bebidas con enfoque en la Península de Yucatán.</p>
+		</div>
+	</footer>
+
+	<a class="boton volver-arriba" href="#inicio" id="volverArriba">Subir</a>
+
+	<script>
+		const botonesVerMas = document.querySelectorAll('.ver-mas');
+		botonesVerMas.forEach((boton) => {
+			boton.addEventListener('click', () => {
+				const detalle = boton.parentElement.nextElementSibling;
+				detalle.classList.toggle('activo');
+				boton.textContent = detalle.classList.contains('activo') ? 'Ocultar texto' : 'Ver texto completo';
+			});
+		});
+
+		const chips = document.querySelectorAll('[data-filtro]');
+		const tarjetas = document.querySelectorAll('[data-categoria]');
+		chips.forEach((chip) => {
+			chip.addEventListener('click', () => {
+				const filtro = chip.dataset.filtro;
+				const activo = chip.classList.toggle('activo');
+
+				if (!activo) {
+					tarjetas.forEach((tarjeta) => (tarjeta.style.opacity = '1'));
+					return;
+				}
+
+				chips.forEach((otro) => {
+					if (otro !== chip) otro.classList.remove('activo');
+				});
+
+				tarjetas.forEach((tarjeta) => {
+					tarjeta.style.opacity = tarjeta.dataset.categoria === filtro ? '1' : '0.45';
+				});
+			});
+		});
+
+		const toggleModo = document.getElementById('toggleModo');
+		toggleModo.addEventListener('click', () => {
+			document.body.classList.toggle('modo-claro');
+			toggleModo.textContent = document.body.classList.contains('modo-claro') ? 'Diseño cálido' : 'Cambiar diseño';
+		});
+
+		const volverArriba = document.getElementById('volverArriba');
+		window.addEventListener('scroll', () => {
+			volverArriba.classList.toggle('visible', window.scrollY > 320);
+		});
+
+		const explorador = {
+			hosteleria: {
+				tag: 'Hostelería y Turismo',
+				title: 'Experiencia para visitantes',
+				subtitle: 'Un alimento o bebida bien presentado puede hacer que el visitante recuerde mejor el lugar.',
+				text: 'En hostelería, el producto debe verse limpio, agradable y fácil de servir para que la experiencia sea buena desde el primer contacto.',
+				items: ['Mejorar la atención al cliente.', 'Dar una imagen más atractiva al lugar.', 'Conectar el proyecto con el turismo.']
+			},
+			gastronomia: {
+				tag: 'Gastronomía',
+				title: 'Sabor y presentación',
+				subtitle: 'La preparación debe unir sabor, orden y una presentación que se vea escolar pero bien hecha.',
+				text: 'Aquí importa la técnica: mezclar bien, servir bien y respetar la identidad del platillo o bebida.',
+				items: ['Poner atención al sabor.', 'Usar ingredientes con identidad regional.', 'Cuidar la presentación final.']
+			},
+			agroindustrial: {
+				tag: 'Agroindustrial',
+				title: 'Del campo al producto',
+				subtitle: 'Una receta también depende de la materia prima, su transformación y su control.',
+				text: 'La agroindustria ayuda a explicar cómo los ingredientes se convierten en un producto útil, seguro y listo para vender.',
+				items: ['Procesar ingredientes de forma ordenada.', 'Aprovechar materias primas locales.', 'Evitar desperdicios.']
+			},
+			suministro: {
+				tag: 'Cadena de Suministro',
+				title: 'Ruta del producto',
+				subtitle: 'Todo funciona mejor cuando el producto llega a tiempo y en buen estado.',
+				text: 'Esta área conecta compras, transporte, almacenamiento y entrega para que la calidad no se pierda en el camino.',
+				items: ['Controlar inventario.', 'Mantener frescura e higiene.', 'Reducir retrasos.']
+			}
+		};
+
+		const tagExplorador = document.getElementById('tagExplorador');
+		const tituloExplorador = document.getElementById('tituloExplorador');
+		const subExplorador = document.getElementById('subExplorador');
+		const textoExplorador = document.getElementById('textoExplorador');
+		const listaExplorador = document.getElementById('listaExplorador');
+		const botoneraExplorador = document.getElementById('botoneraExplorador');
+		const generarIdea = document.getElementById('generarIdea');
+
+		function pintarExplorador(area) {
+			const info = explorador[area];
+			if (!info) return;
+			const panel = document.getElementById('panelExplorador');
+
+			tagExplorador.textContent = info.tag;
+			tituloExplorador.textContent = info.title;
+			subExplorador.textContent = info.subtitle;
+			textoExplorador.textContent = info.text;
+			listaExplorador.innerHTML = info.items.map((item) => `<li>${item}</li>`).join('');
+			panel.style.outline = '3px solid rgba(184, 92, 56, 0.35)';
+			panel.style.boxShadow = '0 0 0 6px rgba(224, 164, 88, 0.14), var(--sombra)';
+
+			botoneraExplorador.querySelectorAll('.boton-rapido').forEach((boton) => {
+				boton.classList.toggle('activo', boton.dataset.area === area);
+			});
+		}
+
+		botoneraExplorador.addEventListener('click', (evento) => {
+			const boton = evento.target.closest('.boton-rapido');
+			if (!boton) return;
+			pintarExplorador(boton.dataset.area);
+		});
+
+		generarIdea.addEventListener('click', () => {
+			const opciones = Object.keys(explorador);
+			const area = opciones[Math.floor(Math.random() * opciones.length)];
+			pintarExplorador(area);
+		});
+	</script>
+</body>
+</html>
